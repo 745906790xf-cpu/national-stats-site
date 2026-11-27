@@ -1,160 +1,129 @@
-// China by Numbers — the figures behind the site.
-//
-// Every figure carries its source and year. Main source: National Bureau of
-// Statistics of China (NBS), "Statistical Communiqué of the People's Republic
-// of China on the 2024 National Economic and Social Development" (28 Feb 2025),
-// and the NBS final verification of 2024 GDP (26 Dec 2025). Provincial GDP:
-// provincial statistical bureaus, preliminary 2024 data, as compiled by
-// Wikipedia's list of Chinese provincial-level divisions by GDP. Figures are
-// for mainland China (excluding Hong Kong, Macao and Taiwan) unless stated.
+// China by Numbers — the figures.
+// Every number on this site is an official statistic of China, published by the
+// National Bureau of Statistics (NBS) in the annual Statistical Communiqué or by
+// a provincial bureau of statistics. Each block names its source and year so a
+// reader can check it. Values are kept in the units the source publishes.
 
-export const SOURCE_NBS = 'National Bureau of Statistics of China (NBS)';
-export const SOURCE_COMMUNIQUE = 'NBS Statistical Communiqué 2024 (28 Feb 2025)';
-export const SOURCE_GDP_FINAL = 'NBS final verification of 2024 GDP (26 Dec 2025)';
-export const SOURCE_PROVINCES = 'Provincial statistical bureaus, preliminary 2024 data';
+window.CNB_DATA = (function () {
+  'use strict';
 
-export const YEARS = [2020, 2021, 2022, 2023, 2024];
+  var YEARS = [2020, 2021, 2022, 2023, 2024];
 
-// GDP at current prices, trillion yuan; real growth, % year on year.
-export const gdpSeries = [
-  { year: 2020, gdp: 103.49, growth: 2.2 },
-  { year: 2021, gdp: 117.38, growth: 8.6 },
-  { year: 2022, gdp: 123.40, growth: 3.0 },
-  { year: 2023, gdp: 129.43, growth: 5.2 },
-  { year: 2024, gdp: 134.81, growth: 5.0 },
-];
+  // One row per year, as first published in that year's Statistical Communiqué.
+  // gdp: trillion yuan; growth/cpi/unemp: percent; pop: 10,000 persons at year
+  // end; income: yuan per person per year (all-resident disposable income).
+  // The 2024 GDP total is the final verified figure (NBS, 26 Dec 2025 release
+  // of the 2024 verification); the rest of the 2024 row is the communiqué's.
+  var ANNUAL = {
+    2020: { gdp: 101.60, growth: 2.3, cpi: 2.5, unemp: 5.6, pop: 141178, income: 32189 },
+    2021: { gdp: 114.37, growth: 8.1, cpi: 0.9, unemp: 5.1, pop: 141260, income: 35128 },
+    2022: { gdp: 121.02, growth: 3.0, cpi: 2.0, unemp: 5.6, pop: 141175, income: 36883 },
+    2023: { gdp: 126.06, growth: 5.2, cpi: 0.2, unemp: 5.2, pop: 140967, income: 39218 },
+    2024: { gdp: 134.81, growth: 5.0, cpi: 0.2, unemp: 5.1, pop: 140828, income: 41314 }
+  };
 
-// Year-end population, millions; natural growth, per thousand.
-export const populationSeries = [
-  { year: 2020, population: 1411.78, natural: 1.45 },
-  { year: 2021, population: 1412.60, natural: 0.34 },
-  { year: 2022, population: 1411.75, natural: -0.60 },
-  { year: 2023, population: 1409.67, natural: -1.48 },
-  { year: 2024, population: 1408.28, natural: -0.99 },
-];
+  // Population detail. Births and deaths in 10,000 persons; rates per mille.
+  var POPULATION = {
+    total: [141178, 141260, 141175, 140967, 140828],
+    births: [1200, 1062, 956, 902, 954],
+    deaths: [998, 1014, 1041, 1110, 1093],
+    urbanShare: [63.89, 64.72, 65.22, 66.16, 67.00],
+    birthRate2024: 6.77,
+    deathRate2024: 7.76,
+    naturalRate2024: -0.99,
+    urbanPop2024: 94350,
+    ruralPop2024: 46478,
+    malePop2024: 71909,
+    femalePop2024: 68919,
+    age2024: [
+      { band: '0–15 岁', people: 23999, share: 17.1 },
+      { band: '16–59 岁', people: 85798, share: 60.9 },
+      { band: '60 岁及以上', people: 31031, share: 22.0 },
+      { band: '其中 65 岁及以上', people: 22023, share: 15.6 }
+    ]
+  };
 
-// Consumer prices, % year on year; surveyed urban unemployment rate, annual average %.
-export const pricesSeries = [
-  { year: 2020, cpi: 2.5, unemployment: 5.6 },
-  { year: 2021, cpi: 0.9, unemployment: 5.1 },
-  { year: 2022, cpi: 2.0, unemployment: 5.6 },
-  { year: 2023, cpi: 0.2, unemployment: 5.2 },
-  { year: 2024, cpi: 0.2, unemployment: 5.1 },
-];
+  // 2024 output by sector: share of GDP and real growth (communiqué).
+  var SECTORS_2024 = [
+    { name: '第一产业 · 农林牧渔', share: 6.8, growth: 3.5 },
+    { name: '第二产业 · 工业与建筑', share: 36.5, growth: 5.3 },
+    { name: '第三产业 · 服务业', share: 56.7, growth: 5.0 }
+  ];
 
-// Trade in goods, trillion yuan.
-export const tradeSeries = [
-  { year: 2020, total: 32.16, exports: 17.93, imports: 14.23 },
-  { year: 2021, total: 39.10, exports: 21.73, imports: 17.37 },
-  { year: 2022, total: 42.07, exports: 23.97, imports: 18.10 },
-  { year: 2023, total: 41.76, exports: 23.77, imports: 17.99 },
-  { year: 2024, total: 43.85, exports: 25.45, imports: 18.39 },
-];
+  // Prices and jobs.
+  var PRICES_JOBS = {
+    cpi: [2.5, 0.9, 2.0, 0.2, 0.2],
+    unemp: [5.6, 5.1, 5.6, 5.2, 5.1],
+    coreCpi2024: 0.5,
+    ppi2024: -2.2,
+    newJobs2024: 1256,
+    incomeUrban2024: 54188,
+    incomeRural2024: 23119,
+    incomeMedian2024: 34707,
+    retail2024: 48.79,
+    retailGrowth2024: 3.5,
+    investment2024: 51.44,
+    investmentGrowth2024: 3.2
+  };
 
-// The 2024 headline numbers shown on the overview dashboard.
-export const headlines2024 = [
-  {
-    label: 'GDP',
-    value: '¥134.81 trillion',
-    change: '+5.0% real growth',
-    note: 'Final verified value. ' + SOURCE_GDP_FINAL + '.',
-  },
-  {
-    label: 'Population',
-    value: '1,408.28 million',
-    change: '−1.39 million on 2023',
-    note: 'Year-end 2024. ' + SOURCE_COMMUNIQUE + '.',
-  },
-  {
-    label: 'Consumer prices (CPI)',
-    value: '+0.2%',
-    change: 'year on year',
-    note: 'Annual average 2024. ' + SOURCE_COMMUNIQUE + '.',
-  },
-  {
-    label: 'Surveyed urban unemployment',
-    value: '5.1%',
-    change: 'annual average',
-    note: '12.56 million new urban jobs in 2024. ' + SOURCE_COMMUNIQUE + '.',
-  },
-  {
-    label: 'Trade in goods',
-    value: '¥43.85 trillion',
-    change: '+5.0% year on year',
-    note: 'Exports ¥25.45tn, imports ¥18.39tn, surplus ¥7.06tn. ' + SOURCE_COMMUNIQUE + '.',
-  },
-  {
-    label: 'Per capita disposable income',
-    value: '¥41,314',
-    change: '+5.3% nominal, +5.1% real',
-    note: 'Urban ¥54,188; rural ¥23,119. ' + SOURCE_COMMUNIQUE + '.',
-  },
-];
+  // Foreign trade in goods, trillion yuan (USD figures for 2024 alongside).
+  var TRADE = {
+    total: [32.16, 39.10, 42.07, 41.76, 43.85],
+    exports: [17.93, 21.73, 23.65, 23.77, 25.45],
+    imports: [14.23, 17.37, 18.42, 17.99, 18.39],
+    totalGrowth2024: 5.0,
+    exportGrowth2024: 7.1,
+    importGrowth2024: 2.3,
+    surplus2024: 7.06,
+    usdTotal2024: 6.16,
+    usdExports2024: 3.58,
+    usdImports2024: 2.59
+  };
 
-// Population detail, 2024.
-export const population2024 = {
-  total: '1,408.28 million',
-  urban: '943.50 million (67.0%)',
-  rural: '464.78 million (33.0%)',
-  male: '719.09 million (51.1%)',
-  female: '689.19 million (48.9%)',
-  births: '9.54 million (birth rate 6.77‰)',
-  deaths: '10.93 million (death rate 7.76‰)',
-  natural: '−0.99‰',
-  aged60: '310 million (22.0% of the population)',
-  employed: '734.39 million (urban 473.45 million)',
-  urbanization: '67.00%, up 0.84 points on 2023',
-};
+  // Provincial GDP 2024 (100 million yuan) and real growth, provincial bureaus.
+  var PROVINCES = [
+    { name: '广东', gdp: 141633, growth: 3.5 },
+    { name: '江苏', gdp: 137008, growth: 5.5 },
+    { name: '山东', gdp: 98566, growth: 5.7 },
+    { name: '浙江', gdp: 90131, growth: 5.5 },
+    { name: '四川', gdp: 64697, growth: 5.7 },
+    { name: '河南', gdp: 63590, growth: 5.1 },
+    { name: '湖北', gdp: 60013, growth: 5.8 },
+    { name: '福建', gdp: 57761, growth: 5.5 },
+    { name: '上海', gdp: 53927, growth: 5.0 },
+    { name: '湖南', gdp: 53231, growth: 4.8 },
+    { name: '安徽', gdp: 50625, growth: 5.8 },
+    { name: '北京', gdp: 49843, growth: 5.2 }
+  ];
+  var NATIONAL_GDP_YI_2024 = 1348066; // 100 million yuan, final verified
 
-// Economy detail, 2024.
-export const economy2024 = {
-  gdp: '¥134.81 trillion',
-  perCapitaGdp: '¥95,749 (+5.1% year on year)',
-  primary: '¥9.14 trillion, +3.5% (6.8% of GDP)',
-  secondary: '¥49.21 trillion, +5.3% (36.5% of GDP)',
-  tertiary: '¥76.56 trillion, +5.0% (56.7% of GDP)',
-  retail: '¥48.8 trillion total retail sales of consumer goods, +3.5%',
-  grain: '706.5 million tonnes of grain, +1.6%',
-  gni: '¥133.97 trillion gross national income, +5.1%',
-};
+  // Standalone 2024 highlights, each with its source named beside it in the UI.
+  var HIGHLIGHTS_2024 = [
+    { label: '粮食总产量', value: '70,650 万吨', note: '首次突破 7 亿吨，同比 +1.6%' },
+    { label: '新能源汽车产量', value: '1,316.8 万辆', note: '同比 +38.7%，产销均居全球第一' },
+    { label: '外汇储备', value: '32,024 亿美元', note: '2024 年末余额，连续多年全球第一' },
+    { label: '社会消费品零售总额', value: '48.79 万亿元', note: '同比 +3.5%' },
+    { label: '高铁营业里程', value: '4.8 万公里', note: '2024 年末，铁路营业里程 16.2 万公里' },
+    { label: '人均 GDP', value: '95,749 元', note: '比上年增长 5.1%（不变价）' }
+  ];
 
-// Prices and jobs detail, 2024.
-export const prices2024 = {
-  cpi: '+0.2% (urban +0.2%, rural +0.3%)',
-  core: 'Core CPI (excluding food and energy) +0.5%',
-  ppi: 'Producer prices −2.2% year on year',
-  unemployment: '5.1% annual average; 5.1% at year end',
-  newJobs: '12.56 million new urban jobs (+120,000 on 2023)',
-  income: '¥41,314 per capita disposable income (+5.3% nominal)',
-  consumption: '¥28,227 per capita consumption expenditure (+5.3% nominal)',
-  engel: "Engel's coefficient 29.8% (urban 28.8%, rural 32.3%)",
-};
+  var SOURCES = {
+    communique2024: '国家统计局《2024 年国民经济和社会发展统计公报》，2025 年 2 月 28 日发布',
+    gdpFinal: '国家统计局 2024 年 GDP 最终核实公告，2025 年 12 月发布',
+    annualSeries: '国家统计局 2020–2024 年各年统计公报',
+    provinces: '各省（市）统计局 2024 年统计公报'
+  };
 
-// Trade detail, 2024.
-export const trade2024 = {
-  total: '¥43.85 trillion (+5.0%)',
-  exports: '¥25.45 trillion (+7.1%)',
-  imports: '¥18.39 trillion (+2.3%)',
-  surplus: '¥7.06 trillion surplus in goods',
-  services: '¥7.52 trillion trade in services (+14.4%)',
-  beltRoad: '¥22.07 trillion with Belt and Road countries (+6.4%)',
-  fxReserves: 'US$3.20 trillion foreign exchange reserves at year end',
-};
-
-// Provincial GDP, 2024, preliminary. GDP in trillion yuan, real growth %.
-export const provinces2024 = [
-  { rank: 1, name: 'Guangdong', gdp: 14.16, growth: 3.5, capital: 'Guangzhou' },
-  { rank: 2, name: 'Jiangsu', gdp: 13.70, growth: 5.8, capital: 'Nanjing' },
-  { rank: 3, name: 'Shandong', gdp: 9.86, growth: 5.7, capital: 'Jinan' },
-  { rank: 4, name: 'Zhejiang', gdp: 9.01, growth: 5.5, capital: 'Hangzhou' },
-  { rank: 5, name: 'Sichuan', gdp: 6.47, growth: 5.7, capital: 'Chengdu' },
-  { rank: 6, name: 'Henan', gdp: 6.36, growth: 5.1, capital: 'Zhengzhou' },
-  { rank: 7, name: 'Hubei', gdp: 6.00, growth: 5.8, capital: 'Wuhan' },
-  { rank: 8, name: 'Fujian', gdp: 5.78, growth: 5.5, capital: 'Fuzhou' },
-  { rank: 9, name: 'Shanghai', gdp: 5.39, growth: 5.0, capital: 'Shanghai' },
-  { rank: 10, name: 'Hunan', gdp: 5.32, growth: 4.8, capital: 'Changsha' },
-  { rank: 11, name: 'Anhui', gdp: 5.06, growth: 5.8, capital: 'Hefei' },
-  { rank: 12, name: 'Beijing', gdp: 4.98, growth: 5.2, capital: 'Beijing' },
-];
-
-export const NATIONAL_GDP_2024 = 134.81;
+  return {
+    YEARS: YEARS,
+    ANNUAL: ANNUAL,
+    POPULATION: POPULATION,
+    SECTORS_2024: SECTORS_2024,
+    PRICES_JOBS: PRICES_JOBS,
+    TRADE: TRADE,
+    PROVINCES: PROVINCES,
+    NATIONAL_GDP_YI_2024: NATIONAL_GDP_YI_2024,
+    HIGHLIGHTS_2024: HIGHLIGHTS_2024,
+    SOURCES: SOURCES
+  };
+})();
