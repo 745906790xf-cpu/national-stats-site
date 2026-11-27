@@ -1,36 +1,43 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>China by Numbers — China in figures, 2024</title>
-<meta name="description" content="China's economy, population, prices, jobs and trade in real figures from official statistics, each with its source and year.">
+<title>China by Numbers · 中国统计速览</title>
+<meta name="description" content="中国国家统计速览：GDP、人口、价格就业、对外贸易与省份数据，全部来自官方统计公报，离线可用。">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="main.js"></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">◈</span> China by Numbers</a>
-    <nav class="main-nav" aria-label="Sections">
-      <a href="#/">Overview</a>
-      <a href="#/population">Population</a>
-      <a href="#/economy">Economy</a>
-      <a href="#/prices">Prices &amp; Jobs</a>
-      <a href="#/trade">Trade</a>
-      <a href="#/regions">Provinces</a>
-    </nav>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="brand">
+      <div class="brand-mark">CNB</div>
+      <div>
+        <div class="brand-name">China by Numbers</div>
+        <div class="brand-sub">中国统计速览 · 2024 年数据</div>
+      </div>
+    </div>
+    <p class="mast-note">数字全部来自国家统计局与各省统计局公报，每页标注来源；本站为静态页面，离线可用。</p>
   </div>
+  <nav class="nav" aria-label="栏目">
+    <a class="nav-link" data-route="overview" href="#/overview">总览</a>
+    <a class="nav-link" data-route="population" href="#/population">人口</a>
+    <a class="nav-link" data-route="economy" href="#/economy">经济与 GDP</a>
+    <a class="nav-link" data-route="prices" href="#/prices">价格与就业</a>
+    <a class="nav-link" data-route="trade" href="#/trade">对外贸易</a>
+    <a class="nav-link" data-route="provinces" href="#/provinces">省份</a>
+  </nav>
 </header>
-<main id="app"></main>
-<footer class="site-footer">
-  <p>China by Numbers — an independent guide to China's official statistics.
-  Figures are from the National Bureau of Statistics of China and provincial
-  statistical bureaus; every figure on this site names its source and year.
-  This site is not affiliated with any government body.</p>
-  <p>All figures cover mainland China unless a note says otherwise. Data as
-  published in the 2024 Statistical Communiqué (28 Feb 2025) and the final
-  verification of 2024 GDP (26 Dec 2025).</p>
+<main class="wrap">
+  <h2 id="view-title">总览</h2>
+  <div id="view"></div>
+</main>
+<footer class="foot">
+  <p>China by Numbers 是一个独立整理的统计速览站，与任何官方机构无关；数据口径以国家统计局发布为准。</p>
 </footer>
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="views.js"></script>
+<script src="main.js"></script>
 </body>
 </html>
