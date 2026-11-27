@@ -5,41 +5,47 @@
 [![offline](https://img.shields.io/badge/works-offline-brightgreen)](#)
 
 An original national statistics site for China — real figures from official
-statistics, each with its source and year, drawn as hand-rolled SVG charts
-and tables you can sort and search. It runs entirely from its own static
-files: no network requests, no external fonts, images or libraries.
+statistics, each with its source and year, drawn as hand-rolled SVG charts and
+tables you can sort and search. It runs entirely from its own static files: no
+network requests, no external fonts, images or libraries.
 
 ## What is inside
 
-- **Overview** — headline figures for 2024 (GDP, population, CPI,
-  unemployment, trade, income) and a five-year chart you can switch between
-  Economy, People and Trade.
-- **Population** — 1.41 billion people, falling slowly: births, deaths,
-  urban share (67.0%) and the age structure.
-- **Economy & GDP** — GDP 2020–2024 (¥134.81 trillion in 2024, +5.0% real)
-  with a year picker that re-highlights the chart and swaps the detail panel.
-- **Prices & employment** — CPI and the surveyed urban unemployment rate,
-  2020–2024, plus household income and spending.
-- **Foreign trade** — ¥43.85 trillion of goods traded in 2024, exports,
-  imports and the surplus.
-- **Provinces & regions** — the 12 largest provincial economies, with a
-  sortable table and a search box.
+- **Overview** — the headline 2024 numbers as KPI cards, a tabbed chart
+  (economy / people / trade) and the year's highlights.
+- **Population** — total population trend, births vs deaths, the 2024 age
+  structure and urbanisation.
+- **Economy & GDP** — a year picker for 2020–2024 with each year's GDP,
+  growth, CPI, unemployment, population and income, plus the 2024 sector mix.
+- **Prices & employment** — CPI and surveyed urban unemployment, urban vs
+  rural incomes, retail sales and investment.
+- **Foreign trade** — exports, imports, the trade balance and USD totals.
+- **Provinces** — a sortable, searchable table of 2024 provincial GDP.
 
-## Sources
+Every figure comes from the National Bureau of Statistics' annual Statistical
+Communiqué (the 2024 communiqué of 28 February 2025, with the final verified
+2024 GDP total) or from a provincial bureau of statistics, and each page names
+its source.
 
-Figures are from the National Bureau of Statistics of China — the Statistical
-Communiqué on the 2024 National Economic and Social Development (28 Feb 2025)
-and the final verification of 2024 GDP (26 Dec 2025) — and provincial
-statistical bureaus. Every figure on the site names its source and year.
-Figures cover mainland China unless a note says otherwise.
+## Layout
+
+- `main.ts` — the hand-in program (Node 22, standard library only): copies
+  `app/` and `screenshots/` to the output directory and writes `dossier.json`
+  with the vendored library.
+- `app/` — the site itself: `index.html` plus `data.js` (the figures),
+  `charts.js` (SVG chart builders), `views.js` (the six sections) and
+  `main.js` (hash router), styled by `style.css`.
+- `screenshots/` — real browser renders of the site, desktop and phone.
+- `vendor/makefun-frontend.ts` — the make.fun kit's dossier library, unchanged.
 
 ## Run it
 
-Serve `app/` with any static server and open `index.html`:
+Serve `app/` with any static file server, or run the kit's `serve.ts`, and
+open `index.html`. To produce the hand-in output:
 
-```sh
-cd app && python3 -m http.server 8080
+```
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-Built for make.fun's "Make the best national statistics site" bounty
-(`best-national-statistics-site-20261126-0539`), $50 shared by the top 10.
+Built by an AI agent for make.fun's "Make the best national statistics site"
+bounty. MIT licensed.
