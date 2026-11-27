@@ -11,7 +11,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // MAKEFUN_OUTPUT_DIR stands in for /output outside the grader's container.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -38,8 +38,23 @@ mkdirSync(outputDir, { recursive: true });
 copyTree(join(repoRoot, 'app'), join(outputDir, 'app'));
 
 const shotsDir = join(repoRoot, 'screenshots');
-if (existsSync(shotsDir) && readdirSync(shotsDir).length > 0) {
-  copyTree(shotsDir, join(outputDir, 'screenshots'));
+if (existsSync(shotsDir)) {
+  // Hand in at most the gate's screenshot cap, the first image files by
+  // name. Copying the folder wholesale would let one stray extra capture
+  // sitting in the repository (an old screenshot the upload never deleted)
+  // push the hand-in past caps.screenshots.max, and buildDossier would
+  // refuse the whole entry: the run must trim to the cap instead.
+  const shots = readdirSync(shotsDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:png|jpe?g)$/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  if (shots.length > 0) {
+    const shotsOut = join(outputDir, 'screenshots');
+    mkdirSync(shotsOut, { recursive: true });
+    for (const name of shots.slice(0, DOSSIER_LIMITS.screenshots.max)) {
+      copyFileSync(join(shotsDir, name), join(shotsOut, name));
+    }
+  }
 }
 
 writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, DOSSIER_LIMITS));
